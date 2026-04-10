@@ -215,7 +215,13 @@ function core:StartGuildRecruiter(clubID)
     -- Build options UI (the options table is provided by your settings module)
     ns.newSettingsMessage()                                    -- seed blank
     AC:RegisterOptionsTable(addonName, ns.guildRecuriterSettings) -- (sic) table name
-    ns.addonOptions = ACD:AddToBlizOptions(addonName, 'Guild Recruiter')
+    
+    -- Attempt to add to Blizzard options; fallback to Ace3 if unavailable
+    if pcall(function() ns.addonOptions = ACD:AddToBlizOptions(addonName, 'Guild Recruiter') end) then
+        -- Success - ns.addonOptions is now set
+    else
+        ns.addonOptions = nil
+    end
 
     -- Shell/UI affordances
     self:StartSlashCommands()
@@ -363,7 +369,11 @@ function core:StartSlashCommands()
         elseif msg == strlower(L['HELP']) then
             ns.code:fOut(L['SLASH_COMMANDS'], ns.COLOR_DEFAULT, true)
         elseif strlower(msg) == strlower(L['CONFIG']) then
-            Settings.OpenToCategory('Guild Recruiter')
+            if ns.addonOptions and type(ns.addonOptions) == 'number' then
+                pcall(function() Settings.OpenToCategory(ns.addonOptions) end)
+            else
+                ACD:Open(addonName)
+            end
         elseif strlower(msg):match(strlower(L['BLACKLIST'])) then
             msg = strlower(msg):gsub(strlower(L['BLACKLIST']), ''):trim()
             local name = strupper(strsub(msg,1,1))..strlower(strsub(msg,2))
@@ -389,7 +399,11 @@ function core:StartMiniMapIcon()
             elseif button == 'LeftButton' then
                 ns.base:SetShown(not ns.base:IsShown())
             elseif button == 'RightButton' then
-                Settings.OpenToCategory('Guild Recruiter')
+                if ns.addonOptions and type(ns.addonOptions) == 'number' then
+                    pcall(function() Settings.OpenToCategory(ns.addonOptions) end)
+                else
+                    ACD:Open(addonName)
+                end
             end
         end,
         OnTooltipShow = function()
