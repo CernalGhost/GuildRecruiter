@@ -351,7 +351,12 @@ function base:buttonAction(button)
         if not ns.home.isOk then return end
         ns.scanner:SetShown(true)
     elseif button == 'OPEN_ABOUT' then ns.about:SetShown(true)
-    elseif button == 'OPEN_SETTINGS' then Settings.OpenToCategory('Guild Recruiter')
+    elseif button == 'OPEN_SETTINGS' then
+        if ns.addonOptions and type(ns.addonOptions) == 'number' then
+            pcall(function() Settings.OpenToCategory(ns.addonOptions) end)
+        else
+            LibStub("AceConfigDialog-3.0"):Open(addonName)
+        end
     elseif button == 'SYNC_TOGGLE' then ns.frames:AcceptDialog('Sync\nUnder Construction!!', function() return end)
     elseif button == 'OPEN_STATS' then ns.stats:SetShown(true)
     elseif button == 'OPEN_BLACKLIST' then
